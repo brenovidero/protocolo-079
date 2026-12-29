@@ -1,459 +1,542 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="base">
+<html lang="pt-BR" data-mood="night">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
-  <meta id="meta-theme-color" name="theme-color" content="#0F0F12" />
-  <title>Credencial Pendente • Aracaju</title>
-  <meta name="description" content="Protocolo #079 aberto após 'Crachá? Mds'. Toque para validar identidade e emitir sua credencial oficial." />
+  <meta id="meta-theme-color" name="theme-color" content="#0A090F" />
+  <title>Convite Nº 079 • Uma Noite em Aracaju</title>
+  <meta name="description" content="Um envelope lacrado chegou pra Mari ☆ ♪. Quebre o lacre de cera para abrir." />
 
-  <!-- Open Graph / WhatsApp & Discord Preview -->
+  <!-- Open Graph / Preview misterioso no Instagram e Discord -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Credencial Pendente • Unidade Aracaju" />
-  <meta property="og:description" content="Protocolo #079 aberto após &quot;Crachá? Mds&quot;. Segure o dedo para validar sua identidade e liberar a via oficial." />
+  <meta property="og:title" content="Convite Nº 079 • Lacrado para Mari ☆" />
+  <meta property="og:description" content="Você riu do crachá, agora aguenta. Toque no lacre de cera para abrir." />
   <meta property="og:locale" content="pt_BR" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Credencial Pendente • Unidade Aracaju" />
-  <meta name="twitter:description" content="Protocolo #079 — emissão de crachá oficial em andamento." />
+  <meta name="twitter:title" content="Convite Nº 079 • Aracaju" />
+  <meta name="twitter:description" content="Um convite noturno interativo feito no capricho." />
 
-  <!-- Favicon inline SVG -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F0F12'/%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='none' stroke='%23E8A849' stroke-width='2.5'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='28' fill='%23E8A849' font-family='sans-serif'%3E%E2%98%86%3C/text%3E%3C/svg%3E" />
+  <!-- Favicon lua crescente e estrela -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230A090F'/%3E%3Crect x='5' y='5' width='54' height='54' rx='12' fill='none' stroke='%23E89342' stroke-width='2'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='29' fill='%23F5BC6B' font-family='serif'%3E%E2%98%BE%3C/text%3E%3C/svg%3E" />
 
-  <!-- Tipografia editorial -->
+  <!-- Tipografia editorial gótica/noturna -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Camada atmosférica leve (sem peso de GPU em celulares intermediários) -->
-  <div class="ambient" aria-hidden="true">
-    <div class="ambient-glow ambient-glow--a"></div>
-    <div class="ambient-glow ambient-glow--b"></div>
-    <div class="ambient-grid"></div>
-    <div class="ambient-grain"></div>
+  <!-- Céu noturno vivo com lua, neblina e vaga-lumes/brasas suaves -->
+  <div class="night-sky" aria-hidden="true">
+    <div class="sky-glow sky-glow--moon"></div>
+    <div class="sky-glow sky-glow--candle"></div>
+    <div class="sky-mist"></div>
   </div>
-
-  <!-- Canvas leve de partículas (☆, ♪ e confete — só anima durante disparos) -->
+  <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
   <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
 
   <div class="app-shell">
-    <!-- Topbar fixa minimalista -->
+    <!-- Barra superior discreta -->
     <header class="topbar">
       <div class="topbar-left">
-        <button type="button" id="btn-back" class="icon-btn icon-btn--back is-hidden" aria-label="Voltar etapa">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" id="btn-back" class="icon-btn is-hidden" aria-label="Voltar cena">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </button>
-        <div class="brand-tag">
-          <span class="brand-dot" aria-hidden="true"></span>
-          <span id="topbar-label">PROTOCOLO #079 • AJU</span>
+        <div class="brand-line">
+          <span class="moon-dot" aria-hidden="true">☾</span>
+          <span id="topbar-caption">CONVITE Nº 079 • ARACAJU</span>
         </div>
       </div>
 
       <div class="topbar-right">
-        <div id="step-pill" class="step-pill is-hidden" aria-live="polite">
-          <span class="step-pill-swatch" id="step-pill-swatch" aria-hidden="true"></span>
-          <span id="step-pill-text">01/07</span>
-        </div>
-
-        <button type="button" id="btn-sound" class="icon-btn sound-btn" aria-label="Ativar ou desativar sons sutis" aria-pressed="true" title="Sons sutis">
-          <span class="sound-icon sound-icon--on" aria-hidden="true">♪</span>
-          <span class="sound-bars" aria-hidden="true">
-            <i></i><i></i><i></i>
-          </span>
+        <span id="scene-pill" class="scene-pill is-hidden">CENA 1/3</span>
+        <button type="button" id="btn-sound" class="sound-pill" aria-label="Ativar ou silenciar trilha e efeitos" aria-pressed="true">
+          <span aria-hidden="true">♪</span>
+          <span id="sound-label">SOM</span>
         </button>
       </div>
     </header>
 
     <!-- =========================================================
-         TELA 0 — ABERTURA BIOMÉTRICA (SEGURAR O DEDO)
+         CENA 0 — O ENVELOPE LACRADO À LUZ DE VELA
     ========================================================== -->
-    <main id="screen-intro" class="screen screen--active" aria-label="Verificação de identidade">
-      <div class="intro-content">
-        <div class="mono-kicker">
-          <span>RESPOSTA OFICIAL A "CRACHÁ? MDS"</span>
-          <span class="kicker-symbol" aria-hidden="true">☆ ♪</span>
+    <main id="screen-envelope" class="screen" aria-label="Envelope lacrado">
+      <div class="envelope-stage">
+        <p class="mono-tag">ENTREGA NOTURNA • RESPOSTA A "CRACHÁ? MDS"</p>
+
+        <!-- Carta/Envelope físico gótico -->
+        <div class="envelope-card" id="envelope-card">
+          <div class="envelope-flap" aria-hidden="true"></div>
+
+          <div class="envelope-body">
+            <div class="envelope-address">
+              <span class="address-label">PARA</span>
+              <h1 class="envelope-recipient"><span data-nome-dela>Mari</span> <em>☆ ♪</em></h1>
+              <p class="envelope-origin">De: <span data-seu-nome>Adley</span> • Aracaju, SE</p>
+            </div>
+
+            <!-- Selo de cera clicável -->
+            <button type="button" id="btn-wax-seal" class="wax-seal" aria-label="Quebrar o lacre de cera para abrir o convite">
+              <span class="wax-ring" aria-hidden="true"></span>
+              <span class="wax-emblem" aria-hidden="true">☾☆</span>
+              <span class="wax-hint">QUEBRAR LACRE</span>
+            </button>
+
+            <p class="envelope-tease" id="envelope-tease">
+              Você riu quando eu falei de fazer um crachá — então montei uma noite inteira em versão bolso pra te chamar pra sair.
+            </p>
+          </div>
         </div>
 
-        <h1 class="display-title">
-          Você riu, mas o <span data-seu-nome>Adley</span> levou o crachá a <em>sério</em>.
-        </h1>
-
-        <p class="lead-copy">
-          Os 4 pilares já entraram no cadastro. Agora faltam 7 ajustes rápidos pra liberar sua via oficial — e evitar qualquer erro estratégico em Aracaju.
-        </p>
-
-        <ul id="intro-pillars" class="pillars-strip" aria-label="Pilares já registrados">
-          <!-- Populado via CONFIG.pilares -->
-        </ul>
-
-        <!-- Sensor biométrico de toque longo -->
-        <div class="bio-zone">
-          <button
-            type="button"
-            id="bio-pad"
-            class="bio-pad"
-            aria-label="Segure o dedo por um segundo para validar identidade"
-          >
-            <svg class="bio-ring" viewBox="0 0 144 144" aria-hidden="true">
-              <circle class="bio-ring-track" cx="72" cy="72" r="64" />
-              <circle id="bio-ring-progress" class="bio-ring-progress" cx="72" cy="72" r="64" />
-            </svg>
-
-            <span class="bio-scanline" aria-hidden="true"></span>
-
-            <span class="bio-core" aria-hidden="true">
-              <svg class="bio-fingerprint" width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <path d="M24 8C15.2 8 8 15.2 8 24c0 3.2.9 6.1 2.4 8.6" />
-                <path d="M40 24c0-8.8-7.2-16-16-16" opacity="0.65" />
-                <path d="M13.5 24c0-5.8 4.7-10.5 10.5-10.5S34.5 18.2 34.5 24c0 5.4-1.8 10.6-5.2 14.8" />
-                <path d="M18.8 24c0-2.9 2.3-5.2 5.2-5.2s5.2 2.3 5.2 5.2c0 4.6-1.4 8.9-4.1 12.6" />
-                <path d="M24 24c0 4.3-1.2 8.2-3.4 11.4" />
-                <path d="M14.2 31.2c1.2-2.2 1.8-4.7 1.8-7.2" />
-                <path d="M38.6 30.8c-.8 2.4-2 4.7-3.6 6.8" opacity="0.7" />
-              </svg>
-              <span class="bio-star">☆</span>
-            </span>
-          </button>
-
-          <div class="bio-caption">
-            <strong id="bio-status">Segure o dedo para validar</strong>
-            <span id="bio-hint">Credencial reservada para <span data-nome-dela>Mari</span> ☆</span>
-          </div>
+        <!-- Os 4 pilares tratados como detalhes poéticos, não formulário -->
+        <div class="essence-bar">
+          <span class="essence-title">ESSÊNCIA JÁ REGISTRADA NO CONVITE</span>
+          <ul id="intro-pillars" class="pillars-row"></ul>
         </div>
       </div>
 
-      <footer class="intro-footnote">
-        <span>10.9472° S, 37.0731° W • ARACAJU, SE</span>
-        <span>SEM FORMULÁRIO DE RH</span>
+      <footer class="scene-footer">
+        <span>10.9472° S, 37.0731° W • ARACAJU</span>
+        <span>SEM QUIZ CHATO DE RH</span>
       </footer>
     </main>
 
     <!-- =========================================================
-         TELA 1 — CALIBRAÇÃO (7 ETAPAS RÁPIDAS E VIVAS)
+         CENA 1 — A LANTERNA CONTRA ASSOMBRAÇÕES DE ENCONTRO RUIM
     ========================================================== -->
-    <section id="screen-wizard" class="screen" aria-label="Calibração do crachá" hidden>
-      <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" id="wizard-progress">
-        <div class="progress-fill" id="wizard-progress-fill"></div>
+    <section id="screen-lantern" class="screen" aria-label="Cena 1: Espantando ciladas" hidden>
+      <div class="scene-head">
+        <span class="mono-tag">ATO I • CLAREANDO A NOITE</span>
+        <h2 class="scene-title">Primeiro: espanta as assombrações de rolê ruim</h2>
+        <p class="scene-sub" id="lantern-sub">Toca rápido com a lanterna pra mandar embora o que estraga um primeiro encontro.</p>
       </div>
 
-      <div id="wizard-stage" class="wizard-stage">
-        <!-- Conteúdo da etapa atual renderizado dinamicamente -->
+      <div class="lantern-status-bar">
+        <span id="lantern-round-label">ASSOMBRAÇÃO 01 / 03</span>
+        <span id="lantern-timer-text">4.0s</span>
+      </div>
+      <div class="timer-rail" aria-hidden="true">
+        <div class="timer-fill" id="lantern-timer-fill"></div>
       </div>
 
-      <!-- Reação imediata contextual -->
-      <div id="reaction-bar" class="reaction-bar" aria-live="polite" aria-atomic="true">
-        <span class="reaction-dot" aria-hidden="true"></span>
-        <p id="reaction-text" class="reaction-text"></p>
+      <div class="lantern-arena" id="lantern-arena">
+        <!-- Renderizado dinamicamente -->
       </div>
 
-      <!-- Barra inferior ergonômica para o polegar -->
-      <div class="wizard-footer">
-        <button type="button" id="btn-next" class="primary-btn">
-          <span id="btn-next-label">Continuar</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="M13 6l6 6-6 6" />
-          </svg>
+      <div class="whispers-bar" aria-live="polite">
+        <span class="candle-dot" aria-hidden="true"></span>
+        <p id="lantern-whisper">Lanterna acesa. Pode tocar nas sombras.</p>
+      </div>
+
+      <!-- Susto leve e bem-humorado se o tempo acabar ou errar -->
+      <div id="spook-overlay" class="spook-overlay is-hidden" role="alertdialog" aria-modal="true" aria-labelledby="spook-title">
+        <div class="spook-card">
+          <span class="spook-icon" aria-hidden="true">👻</span>
+          <h3 id="spook-title" class="spook-title">Buuu! Quase deixou escapar</h3>
+          <p id="spook-reason" class="spook-reason">O fantasma do encontro travado tentou ganhar tempo.</p>
+          <div class="spook-actions">
+            <button type="button" id="btn-retry-lantern" class="btn btn--candle">Acender lanterna de novo</button>
+            <button type="button" id="btn-skip-lantern" class="btn btn--ghost is-hidden">Pular direto pra nossa mesa →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CENA 2 — A MESA À LUZ DE VELA (COMIDA, BEBIDA E FEITIÇO ANTI-PRATO RUIM)
+    ========================================================== -->
+    <section id="screen-table" class="screen" aria-label="Cena 2: Montando a mesa" hidden>
+      <div class="scene-head scene-head--tight">
+        <span class="mono-tag">ATO II • A MESA DA NOITE</span>
+        <h2 class="scene-title">O que combina com a gente nessa mesa?</h2>
+        <p class="scene-sub">Toca no que te dá vontade — a mesa lá em cima vai se montando ao vivo. Pode ser só comida, refri, café ou um drink.</p>
+      </div>
+
+      <!-- Mesa ilustrada viva (muda conforme ela escolhe pratos e bebidas!) -->
+      <div class="live-table" id="live-table" aria-live="polite">
+        <div class="table-candle-glow" aria-hidden="true"></div>
+        <div class="table-top-meta">
+          <span>MESA PRA DOIS • ARACAJU</span>
+          <span id="table-count-label">vazia ainda</span>
+        </div>
+
+        <div class="table-surface" id="table-surface">
+          <div class="table-center-candle" aria-hidden="true">
+            <span class="flame"></span>
+            <span class="wax-body"></span>
+          </div>
+          <div class="table-items" id="table-items">
+            <span class="table-placeholder">Toca nas opções abaixo pra colocar na mesa...</span>
+          </div>
+        </div>
+
+        <p class="table-comment" id="table-comment">
+          Promessa da casa: zero pressão pra beber álcool. O foco é comer bem e conversar.
+        </p>
+      </div>
+
+      <!-- Abas limpas: Pra comer | Pra beber -->
+      <div class="menu-tabs" role="tablist" aria-label="Cardápio da noite">
+        <button type="button" class="menu-tab is-active" data-menu-tab="foods" role="tab" aria-selected="true">
+          Pra comer <span class="tab-badge" id="badge-foods-count">0</span>
+        </button>
+        <button type="button" class="menu-tab" data-menu-tab="drinks" role="tab" aria-selected="false">
+          Pra beber <span class="tab-badge" id="badge-drinks-count">0</span>
+        </button>
+      </div>
+
+      <div class="card-grid" id="menu-grid">
+        <!-- Itens renderizados dinamicamente -->
+      </div>
+
+      <!-- Feitiço de proteção no cardápio (restrições alimentares) -->
+      <div class="spell-panel">
+        <div class="panel-header">
+          <span>FEITIÇO DE PROTEÇÃO NO PRATO</span>
+          <small>o que NÃO entra de jeito nenhum</small>
+        </div>
+        <div class="pill-wrap" id="ban-pills"></div>
+
+        <div class="field-wrap">
+          <label for="input-extra-craving">ALGUM OUTRO DESEJO OU COISA QUE VOCÊ DETESTA? (OPCIONAL)</label>
+          <input
+            id="input-extra-craving"
+            class="goth-input"
+            type="text"
+            maxlength="75"
+            placeholder="Ex: amo sobremesa de chocolate, detesto pimentão..."
+          />
+        </div>
+      </div>
+
+      <div class="sticky-bottom">
+        <button type="button" id="btn-to-vibe" class="btn btn--candle">
+          <span>Escolher o cenário em Aracaju</span>
+          <span aria-hidden="true">→</span>
         </button>
       </div>
     </section>
 
     <!-- =========================================================
-         TELA 2 — EMISSÃO + "BUG CRÍTICO NO SISTEMA"
+         CENA 3 — O CENÁRIO EM ARACAJU + VITROLA DA MEIA-NOITE
     ========================================================== -->
-    <section id="screen-processing" class="screen" aria-label="Processando crachá" hidden>
-      <div class="processing-wrap">
-        <div class="terminal-box" id="terminal-box">
-          <div class="terminal-head">
-            <span class="terminal-led"></span>
-            <span>EMISSOR DE CREDENCIAIS • AJU v2.6</span>
-          </div>
-          <ul id="terminal-log" class="terminal-log" aria-live="polite"></ul>
+    <section id="screen-vibe" class="screen" aria-label="Cena 3: Cenário e trilha da noite" hidden>
+      <div class="scene-head scene-head--tight">
+        <span class="mono-tag">ATO III • O CLIMA DA NOITE</span>
+        <h2 class="scene-title">Onde a gente vai e o que toca de fundo?</h2>
+        <p class="scene-sub">O cenário lá em cima muda junto com o canto de Aracaju que você escolher.</p>
+      </div>
+
+      <!-- Skyline ilustrado de Aracaju que se transforma ao vivo -->
+      <div class="skyline-card" id="skyline-card" data-spot="default">
+        <div class="skyline-art" id="skyline-art" aria-hidden="true">
+          <!-- SVG ilustrado dinâmico: Orla / Jardins / Mistério estrelado -->
+        </div>
+        <div class="skyline-caption">
+          <strong id="skyline-title">Aracaju à noite</strong>
+          <span id="skyline-desc">Toca num canto da cidade pra iluminar o cenário.</span>
+        </div>
+      </div>
+
+      <div class="spell-panel">
+        <div class="choice-block">
+          <span class="block-label">Canto de Aracaju</span>
+          <div class="seg-grid seg-grid--3" id="vibe-spot"></div>
         </div>
 
-        <!-- Momento inesperado do sorriso e dos olhos -->
-        <article id="glitch-card" class="glitch-card is-hidden" aria-live="polite">
-          <div class="glitch-badge">
-            <span class="glitch-pulse" aria-hidden="true"></span>
-            <span>BUG CONHECIDO • ERRO 079-B</span>
+        <div class="choice-block">
+          <span class="block-label">Jeito do rolê</span>
+          <div class="seg-grid seg-grid--3" id="vibe-style"></div>
+        </div>
+
+        <div class="choice-block">
+          <span class="block-label">Quando fica melhor pra você</span>
+          <div class="seg-grid seg-grid--3" id="vibe-time"></div>
+        </div>
+      </div>
+
+      <!-- Vitrola de Vinil da Meia-Noite -->
+      <div class="vinyl-panel" id="vinyl-panel">
+        <div class="vinyl-top">
+          <div class="vinyl-disc" id="vinyl-disc" aria-hidden="true">
+            <span class="vinyl-label">♪</span>
           </div>
+          <div class="vinyl-info">
+            <span class="vinyl-kicker">VITROLA DA NOITE</span>
+            <strong id="vinyl-now-playing">Escolha 1 ou mais estilos</strong>
+            <small id="vinyl-sub">Com o som ligado, cada disco solta um acorde.</small>
+          </div>
+        </div>
 
-          <h2 class="glitch-title">Falha momentânea no sistema do <span data-seu-nome>Adley</span></h2>
+        <div class="pill-wrap" id="music-pills"></div>
 
-          <p class="glitch-quote">
-            "Tentei manter tudo 100% profissional e engraçadinho, mas o código travou ao tentar processar o <em>sorriso e os olhos mais bonitos</em> que eu já vi."
-          </p>
+        <div class="field-wrap">
+          <label for="input-song">1 MÚSICA OU ARTISTA QUE COMBINA CONTIGO (OPCIONAL)</label>
+          <input
+            id="input-song"
+            class="goth-input"
+            type="text"
+            maxlength="70"
+            placeholder="Pode mandar a que tá no repeat aí..."
+          />
+        </div>
+      </div>
 
-          <p class="glitch-footnote">
-            (sim, ficou um pouco brega. finge que foi instabilidade do servidor e aperta ali embaixo)
-          </p>
-
-          <button type="button" id="btn-after-glitch" class="primary-btn primary-btn--soft">
-            <span>Fingir que não li e ver meu crachá</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14" />
-              <path d="M13 6l6 6-6 6" />
-            </svg>
-          </button>
-        </article>
+      <div class="sticky-bottom">
+        <button type="button" id="btn-seal-invite" class="btn btn--candle">
+          <span>Selar meu passe noturno</span>
+          <span aria-hidden="true">☾</span>
+        </button>
       </div>
     </section>
 
     <!-- =========================================================
-         TELA 3 — CRACHÁ OFICIAL + FALSO FINAL + CENA PÓS-CRÉDITOS
+         TRANSIÇÃO CURTA — SELANDO O CONVITE
     ========================================================== -->
-    <section id="screen-result" class="screen" aria-label="Crachá oficial emitido" hidden>
-      <div class="result-stack">
-        <div class="result-header">
-          <div class="mono-kicker">
-            <span>CREDENCIAL EMITIDA • VIA OFICIAL</span>
-            <span aria-hidden="true">☆ ♪</span>
-          </div>
-          <h2 class="result-title">Pronto. Agora é oficial.</h2>
-          <p class="result-sub">Arrasta o dedo em cima do crachá pra testar o acabamento holográfico.</p>
+    <section id="screen-sealing" class="screen" aria-label="Preparando passe oficial" hidden>
+      <div class="sealing-center">
+        <div class="sealing-orb" aria-hidden="true">☾☆</div>
+        <p class="sealing-kicker">CARIMBANDO CONVITE Nº 079</p>
+        <h2 class="sealing-title" id="sealing-status">Organizando a mesa em Aracaju...</h2>
+        <div class="sealing-bar"><i id="sealing-progress"></i></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CENA 4 — PASSE VIP 3D + CARTA DOBRADA SECRETA + CONVITE PRO INSTA
+    ========================================================== -->
+    <section id="screen-finale" class="screen" aria-label="Passe oficial e convite" hidden>
+      <div class="finale-stack">
+        <div class="finale-head">
+          <span class="mono-tag">CONVITE SELADO • VIA OFICIAL</span>
+          <h2 class="finale-title">Pronto. Teu crachá noturno saiu.</h2>
+          <p class="finale-sub">Arrasta o dedo pra ver o brilho ou vira pra ler as promessas da noite.</p>
         </div>
 
-        <!-- Crachá Físico 3D Interativo (Frente + Verso Flip 3D) -->
-        <div class="badge-stage" id="badge-stage">
+        <!-- Passe/Crachá 3D Holográfico (Frente + Verso Safari-safe) -->
+        <div class="pass-stage">
           <div class="lanyard-clip" aria-hidden="true">
             <div class="lanyard-strap"></div>
             <div class="lanyard-clasp"></div>
           </div>
 
-          <div id="badge-card" class="badge-card" aria-label="Crachá oficial da Mari com frente, verso e efeito holográfico">
-            <div id="badge-flipper" class="badge-flipper">
-              <!-- FRENTE DO CRACHÁ -->
-              <article class="badge-face badge-face--front" aria-label="Frente do crachá">
-                <div class="badge-foil" aria-hidden="true"></div>
-                <div class="badge-sheen" aria-hidden="true"></div>
+          <div id="pass-card" class="pass-card" aria-label="Passe VIP noturno da Mari">
+            <div id="pass-flipper" class="pass-flipper">
+              <!-- FRENTE -->
+              <article class="pass-face pass-face--front" aria-label="Frente do passe">
+                <div class="pass-foil" aria-hidden="true"></div>
+                <div class="pass-sheen" aria-hidden="true"></div>
 
-                <div class="badge-inner">
-                  <div class="badge-slot" aria-hidden="true"></div>
+                <div class="pass-inner">
+                  <div class="pass-slot" aria-hidden="true"></div>
 
-                  <header class="badge-top">
-                    <div class="badge-agency" id="badge-agency">UNIDADE ARACAJU</div>
-                    <div class="badge-serial" id="badge-serial">AJU-079</div>
+                  <header class="pass-top">
+                    <span>CONVITE NOTURNO • AJU</span>
+                    <span class="pass-serial" id="pass-serial">Nº 079</span>
                   </header>
 
-                  <div class="badge-hero">
-                    <div class="badge-avatar" id="badge-avatar" role="button" tabindex="0" aria-label="Toque na foto ou emblema do crachá">
-                      <!-- Foto opcional (CONFIG.fotoCrachaUrl) ou monograma artesanal -->
-                    </div>
-                    <div class="badge-identity">
-                      <div class="badge-status-chip" id="badge-status-chip">ACESSO LIBERADO</div>
-                      <h3 class="badge-name" id="badge-name">Mari ☆ ♪</h3>
-                      <p class="badge-role" id="badge-role">Credenciada VIP • Aracaju</p>
+                  <div class="pass-hero">
+                    <div class="pass-avatar" id="pass-avatar"></div>
+                    <div class="pass-identity">
+                      <span class="pass-chip">CONVIDADA DE HONRA</span>
+                      <h3 class="pass-name" id="pass-name">Mari ☆ ♪</h3>
+                      <p class="pass-role" id="pass-role">Especialista em Noite Boa</p>
                     </div>
                   </div>
 
-                  <div class="badge-pillars" id="badge-pillars">
-                    <!-- 4 pilares -->
+                  <div class="pass-essence">
+                    <span class="pass-mini-label">ESSÊNCIA REGISTRADA</span>
+                    <div class="pass-pillars" id="pass-pillars"></div>
                   </div>
 
-                  <dl class="badge-stats" id="badge-stats">
-                    <!-- 4 dados dinâmicos -->
-                  </dl>
+                  <dl class="pass-stats" id="pass-stats"></dl>
 
-                  <footer class="badge-bottom">
-                    <div class="badge-barcode" aria-hidden="true">
-                      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <footer class="pass-bottom">
+                    <div class="pass-barcode" aria-hidden="true">
+                      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
                     </div>
-                    <div class="badge-stamp" id="badge-stamp">VALIDADO • SE</div>
+                    <div class="pass-stamp" id="pass-stamp">SELADO • ADLEY</div>
                   </footer>
                 </div>
               </article>
 
-              <!-- VERSO DO CRACHÁ (PROTOCOLO #079) -->
-              <article class="badge-face badge-face--back" aria-label="Verso do crachá — Cláusulas do Protocolo 079">
-                <div class="badge-foil badge-foil--back" aria-hidden="true"></div>
+              <!-- VERSO (PROMESSAS DA NOITE) -->
+              <article class="pass-face pass-face--back" aria-label="Verso do passe: Promessas da Noite">
+                <div class="pass-foil pass-foil--back" aria-hidden="true"></div>
 
-                <div class="badge-inner badge-inner--back">
-                  <div class="badge-slot" aria-hidden="true"></div>
+                <div class="pass-inner pass-inner--back">
+                  <div class="pass-slot" aria-hidden="true"></div>
 
-                  <header class="badge-top">
-                    <div class="badge-agency">VERSO • PROTOCOLO #079</div>
-                    <div class="badge-serial">ARACAJU / SE</div>
+                  <header class="pass-top">
+                    <span>VERSO • PROMESSAS Nº 079</span>
+                    <span class="pass-serial">ARACAJU / SE</span>
                   </header>
 
-                  <div class="back-intro">
-                    <h3 class="back-title">Cláusulas Oficiais</h3>
-                    <p class="back-sub">Termos gerados pelas respostas da titular.</p>
+                  <div class="back-head">
+                    <h3 class="back-title">Acordo Oficial da Noite</h3>
+                    <p class="back-sub">Montado sob medida com o que você escolheu.</p>
                   </div>
 
-                  <ol class="clauses-list" id="badge-clauses">
-                    <!-- Cláusulas dinâmicas -->
-                  </ol>
+                  <ol class="promises-list" id="pass-promises"></ol>
 
-                  <div class="approved-stamp-wrap">
-                    <div id="approved-stamp" class="approved-stamp" aria-label="Carimbo oficial: Aprovada">
-                      <span>APROVADA</span>
-                      <small>UNIDADE AJU</small>
+                  <div class="wax-approved-wrap">
+                    <div id="wax-approved" class="wax-approved">
+                      <span>APROVADO</span>
+                      <small>NOITE Nº 079</small>
                     </div>
                   </div>
 
-                  <footer class="badge-bottom badge-bottom--back">
-                    <span class="back-code">USO PESSOAL • SEM VALIDADE</span>
-                    <span class="back-sign" id="back-sign">☆ ♪</span>
+                  <footer class="pass-bottom pass-bottom--back">
+                    <span class="back-note">SEM DATA DE VALIDADE</span>
+                    <span class="back-stars">☾ ☆ ♪</span>
                   </footer>
                 </div>
               </article>
             </div>
           </div>
 
-          <!-- Mensagem discreta do Easter Egg (quando descoberto) -->
-          <div id="easter-egg-note" class="easter-egg-note is-hidden" aria-live="polite"></div>
-
-          <!-- Botão dedicado para girar frente/verso (separado do download PNG) -->
-          <button type="button" id="btn-flip-badge" class="flip-pill-btn" aria-pressed="false">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-              <polyline points="21 3 21 9 15 9" />
-            </svg>
-            <span id="btn-flip-label">Virar crachá (ver cláusulas)</span>
+          <button type="button" id="btn-flip-pass" class="flip-pill" aria-pressed="false">
+            <span id="btn-flip-label">Virar passe ↻ (ver promessas)</span>
           </button>
         </div>
 
-        <!-- Ações do crachá -->
-        <div class="badge-actions">
-          <div class="badge-actions-row">
-            <button type="button" id="btn-download-png" class="primary-btn">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
+        <!-- Botões PNG + Share -->
+        <div class="pass-actions">
+          <div class="pass-actions-row">
+            <button type="button" id="btn-download-png" class="btn btn--moss">
               <span id="btn-download-label">Baixar PNG</span>
             </button>
-
-            <button type="button" id="btn-share-png" class="secondary-btn">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="18" cy="5" r="3" />
-                <circle cx="6" cy="12" r="3" />
-                <circle cx="18" cy="19" r="3" />
-                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-              </svg>
-              <span id="btn-share-label">Compartilhar</span>
+            <button type="button" id="btn-share-png" class="btn btn--outline">
+              <span>Compartilhar</span>
             </button>
           </div>
-
-          <button type="button" id="btn-edit-answers" class="ghost-btn">
-            Ajustar alguma resposta
+          <button type="button" id="btn-edit-night" class="btn btn--ghost">
+            Ajustar alguma escolha
           </button>
         </div>
 
-        <!-- Falso encerramento + Gatilho de Cena Pós-Créditos -->
-        <div class="false-ending" id="false-ending">
-          <div class="divider-line">
-            <span>FIM DO PROTOCOLO</span>
+        <!-- A Nota Dobrada Secreta (Único momento romântico/brega!) -->
+        <button type="button" id="btn-open-letter" class="secret-letter-btn">
+          <span class="letter-wax-mini" aria-hidden="true">🕯️</span>
+          <span class="letter-meta">
+            <strong>Tem uma nota dobrada dentro do envelope</strong>
+            <small>Toque pra ler (prometo que é curtinha)</small>
+          </span>
+          <span class="letter-dot" aria-hidden="true"></span>
+        </button>
+
+        <!-- O Pedido Real -> Instagram @onlyadley -->
+        <div class="invite-box" id="invite-box">
+          <div class="invite-kicker">
+            <span class="candle-dot" aria-hidden="true"></span>
+            <span>PEDIDO OFICIAL • ARACAJU, SE</span>
           </div>
-          <p class="false-ending-copy">
-            Missão cumprida. Crachá entregue, dados salvos no arquivo secreto de Aracaju. Pode fechar a aba tranquila.
+
+          <h3 class="invite-title">E aí, bora sair comigo?</h3>
+          <p class="invite-copy" id="invite-intro">
+            Já juntei tudo que você montou. Toca aqui que eu copio o resumo e já abro nosso chat no Insta (@onlyadley).
           </p>
 
-          <div class="post-credits-teaser" id="post-credits-teaser">
-            <div class="teaser-tag">
-              <span class="teaser-dot" aria-hidden="true"></span>
-              <span>CENA PÓS-CRÉDITOS DETECTADA</span>
-            </div>
-            <p class="teaser-copy">
-              Pera. Você achou mesmo que isso ia terminar sem cena pós-créditos?
-            </p>
-            <button type="button" id="btn-open-postcredits" class="secondary-btn">
-              <span>Abrir cena pós-créditos</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 5v14" />
-                <path d="M18 13l-6 6-6-6" />
-              </svg>
+          <ul class="date-plan-list" id="date-plan-list"></ul>
+
+          <div class="invite-btns">
+            <button type="button" id="btn-accept-insta" class="btn btn--candle">
+              <span id="btn-insta-label">Aceitar e mandar no @onlyadley</span>
+            </button>
+            <button type="button" id="btn-think-calm" class="btn btn--ghost">
+              Vou pensar com calma (modo independência)
             </button>
           </div>
+
+          <div id="think-box" class="think-box is-hidden" aria-live="polite">
+            <div class="drama-ghost-row">
+              <span class="drama-ghost" id="drama-ghost-icon" aria-hidden="true">👻</span>
+              <p id="think-copy"></p>
+            </div>
+            <div class="think-actions" id="think-actions">
+              <button type="button" id="btn-accept-from-drama" class="btn btn--candle btn--compact">
+                Tá bom, vai — aceitar o convite ☾
+              </button>
+              <button type="button" id="btn-insist-calm" class="link-btn">
+                Insistir no modo independência →
+              </button>
+            </div>
+            <button type="button" id="btn-copy-summary-casual" class="link-btn is-hidden">
+              Copiar só o que eu montei →
+            </button>
+          </div>
+
+          <details class="summary-accordion">
+            <summary>Ver o texto exato que vai ser copiado</summary>
+            <pre id="summary-pre" class="summary-pre"></pre>
+          </details>
         </div>
 
-        <!-- Cena Pós-Créditos: Raspadinha Real + Convite Leve -->
-        <div class="post-credits-scene is-hidden" id="post-credits-scene" aria-live="polite">
-          <div class="scene-header">
-            <span class="mono-kicker">BÔNUS INCLUSO NO CRACHÁ</span>
-            <h3 class="scene-title">Tem um detalhe escondido aqui.</h3>
-            <p class="scene-sub">Passa o dedo pra raspar a película metálica.</p>
-          </div>
-
-          <div class="scratch-shell">
-            <div class="scratch-wrap" id="scratch-wrap">
-              <!-- Conteúdo secreto sob a raspadinha -->
-              <div class="scratch-under" id="scratch-under">
-                <div class="ticket-head">
-                  <span>VALE-ROLÊ • ARACAJU/SE</span>
-                  <span>SEM VALIDADE</span>
-                </div>
-                <h4 class="ticket-title" id="ticket-title">1º rolê pré-aprovado com o Adley</h4>
-                <ul class="ticket-list" id="ticket-list">
-                  <!-- Preenchido com o plano personalizado -->
-                </ul>
-                <p class="ticket-note" id="ticket-note">
-                  Promessa de protocolo: zero frescura e companhia tentando manter o nível do crachá.
-                </p>
-              </div>
-
-              <!-- Película raspável -->
-              <canvas id="scratch-canvas" class="scratch-canvas" aria-label="Raspadinha interativa: arraste o dedo para revelar"></canvas>
-            </div>
-
-            <div class="scratch-meta">
-              <span id="scratch-progress-text">Raspe com o dedo</span>
-              <button type="button" id="btn-reveal-scratch" class="text-link-btn">Revelar tudo</button>
-            </div>
-          </div>
-
-          <!-- Bloco de entrega / convite leve -->
-          <div class="final-invite" id="final-invite">
-            <p class="invite-copy" id="invite-copy">
-              Se curtiu o plano, manda esse resumo pro Adley — assim eu já sei exatamente onde acertar em Aracaju.
-            </p>
-
-            <div class="invite-actions">
-              <button type="button" id="btn-send-summary" class="primary-btn">
-                <span id="btn-send-label">Copiar resumo pro Adley</span>
-              </button>
-
-              <button type="button" id="btn-think" class="ghost-btn ghost-btn--gentle">
-                Vou pensar com calma (modo independência)
-              </button>
-            </div>
-
-            <!-- Resposta leve caso ela escolha pensar/adiar -->
-            <div id="think-response" class="think-response is-hidden" aria-live="polite">
-              <p>
-                Justíssimo — <strong>independência</strong> tá nos 4 pilares por um motivo. O crachá não expira e ninguém aqui vai mandar cobrança chata. Quando bater vontade, a gelada segue garantida.
-              </p>
-              <button type="button" id="btn-copy-casual" class="text-link-btn">
-                Copiar o resumo só pela resenha →
-              </button>
-            </div>
-
-            <!-- Prévia expansível do texto enviado -->
-            <details class="summary-preview">
-              <summary>Ver o texto exato do resumo</summary>
-              <pre id="summary-text-preview" class="summary-pre"></pre>
-            </details>
-          </div>
-
-          <footer class="final-signature">
-            Feito no capricho em Aracaju • para <span data-nome-dela>Mari</span> ☆ ♪
-          </footer>
-        </div>
+        <footer class="finale-sign">
+          Feito à mão em Aracaju • para <span data-nome-dela>Mari</span> ☆ ♪
+        </footer>
       </div>
     </section>
   </div>
 
-  <!-- Toast flutuante discreto -->
+  <!-- Modal da Nota Dobrada (Pergaminho à luz de vela) -->
+  <div id="letter-modal" class="letter-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="letter-heading">
+    <div class="letter-backdrop" id="letter-backdrop"></div>
+    <article class="parchment-card">
+      <div class="parchment-seal" aria-hidden="true">☾ 079</div>
+      <p class="parchment-meta">NOTA PARTICULAR • FORA DO ROTEIRO</p>
+      <h3 id="letter-heading" class="parchment-title">Ei, <span data-nome-dela>Mari</span>...</h3>
+
+      <div class="parchment-body">
+        <p>
+          Montei toda essa produção de terror e crachá só pra te arrancar um sorriso — mas falando sério por cinco segundos: você tem o <em>sorriso e os olhos mais bonitos</em> que eu já vi.
+        </p>
+        <p>
+          Tô com vontade real de te conhecer melhor pessoalmente. Sem roteiro engessado, sem pressa — só a gente comendo bem, conversando de verdade e curtindo a noite.
+        </p>
+        <p class="parchment-ps">
+          (Se achou meio brega, pode me zoar no Insta depois — eu aguento.)
+        </p>
+        <p class="parchment-sign">— <span data-seu-nome>Adley</span></p>
+      </div>
+
+      <button type="button" id="btn-close-letter" class="parchment-close">
+        Dobrar a carta de volta
+      </button>
+    </article>
+  </div>
+
+  <!-- Overlay de Celebração com Fogos Noturnos + Corações quando ela aceita -->
+  <div id="celebration-modal" class="celebration-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="celebration-title">
+    <div class="celebration-backdrop" id="celebration-backdrop"></div>
+    <article class="celebration-card">
+      <div class="celebration-crest" aria-hidden="true">☾ ♥ ☆</div>
+      <span class="mono-tag">CONVITE ACEITO • ARACAJU</span>
+      <h3 id="celebration-title" class="celebration-title">Agora é oficial — a gente vai sair!</h3>
+      <p class="celebration-copy" id="celebration-copy">
+        Teu resumo já tá copiado. Agora toca ali embaixo pra abrir nosso chat no Insta e colar pro <span data-seu-nome>Adley</span>.
+      </p>
+
+      <div class="celebration-actions">
+        <button type="button" id="btn-go-insta-now" class="btn btn--candle">
+          <span id="btn-go-insta-label">Abrir chat do @onlyadley agora →</span>
+        </button>
+        <div class="celebration-sub-row">
+          <button type="button" id="btn-replay-fireworks" class="link-btn">Mais fogos ✨</button>
+          <button type="button" id="btn-close-celebration" class="link-btn">Voltar pro passe</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Toast discreto -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Canvas oculto em alta resolução (1080x1620) para exportar PNG -->
+  <!-- Canvas oculto em alta resolução (1080×1620) para PNG -->
   <canvas id="export-canvas" width="1080" height="1620" hidden></canvas>
 
   <script src="foto-local-fallback.js" defer></script>
