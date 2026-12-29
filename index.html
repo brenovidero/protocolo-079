@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="base">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta id="meta-theme-color" name="theme-color" content="#0F0F12" />
+  <title>Credencial Pendente • Aracaju</title>
+  <meta name="description" content="Protocolo #079 aberto após 'Crachá? Mds'. Toque para validar identidade e emitir sua credencial oficial." />
+
+  <!-- Open Graph / WhatsApp & Discord Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Credencial Pendente • Unidade Aracaju" />
+  <meta property="og:description" content="Protocolo #079 aberto após &quot;Crachá? Mds&quot;. Segure o dedo para validar sua identidade e liberar a via oficial." />
+  <meta property="og:locale" content="pt_BR" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Credencial Pendente • Unidade Aracaju" />
+  <meta name="twitter:description" content="Protocolo #079 — emissão de crachá oficial em andamento." />
+
+  <!-- Favicon inline SVG -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F0F12'/%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='none' stroke='%23E8A849' stroke-width='2.5'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='28' fill='%23E8A849' font-family='sans-serif'%3E%E2%98%86%3C/text%3E%3C/svg%3E" />
+
+  <!-- Tipografia editorial -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Camada atmosférica leve (sem peso de GPU em celulares intermediários) -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-glow ambient-glow--a"></div>
+    <div class="ambient-glow ambient-glow--b"></div>
+    <div class="ambient-grid"></div>
+    <div class="ambient-grain"></div>
+  </div>
+
+  <!-- Canvas leve de partículas (☆, ♪ e confete — só anima durante disparos) -->
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Topbar fixa minimalista -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="btn-back" class="icon-btn icon-btn--back is-hidden" aria-label="Voltar etapa">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <div class="brand-tag">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span id="topbar-label">PROTOCOLO #079 • AJU</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="step-pill" class="step-pill is-hidden" aria-live="polite">
+          <span class="step-pill-swatch" id="step-pill-swatch" aria-hidden="true"></span>
+          <span id="step-pill-text">01/07</span>
+        </div>
+
+        <button type="button" id="btn-sound" class="icon-btn sound-btn" aria-label="Ativar ou desativar sons sutis" aria-pressed="true" title="Sons sutis">
+          <span class="sound-icon sound-icon--on" aria-hidden="true">♪</span>
+          <span class="sound-bars" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         TELA 0 — ABERTURA BIOMÉTRICA (SEGURAR O DEDO)
+    ========================================================== -->
+    <main id="screen-intro" class="screen screen--active" aria-label="Verificação de identidade">
+      <div class="intro-content">
+        <div class="mono-kicker">
+          <span>RESPOSTA OFICIAL A "CRACHÁ? MDS"</span>
+          <span class="kicker-symbol" aria-hidden="true">☆ ♪</span>
+        </div>
+
+        <h1 class="display-title">
+          Você riu, mas o <span data-seu-nome>Adley</span> levou o crachá a <em>sério</em>.
+        </h1>
+
+        <p class="lead-copy">
+          Os 4 pilares já entraram no cadastro. Agora faltam 7 ajustes rápidos pra liberar sua via oficial — e evitar qualquer erro estratégico em Aracaju.
+        </p>
+
+        <ul id="intro-pillars" class="pillars-strip" aria-label="Pilares já registrados">
+          <!-- Populado via CONFIG.pilares -->
+        </ul>
+
+        <!-- Sensor biométrico de toque longo -->
+        <div class="bio-zone">
+          <button
+            type="button"
+            id="bio-pad"
+            class="bio-pad"
+            aria-label="Segure o dedo por um segundo para validar identidade"
+          >
+            <svg class="bio-ring" viewBox="0 0 144 144" aria-hidden="true">
+              <circle class="bio-ring-track" cx="72" cy="72" r="64" />
+              <circle id="bio-ring-progress" class="bio-ring-progress" cx="72" cy="72" r="64" />
+            </svg>
+
+            <span class="bio-scanline" aria-hidden="true"></span>
+
+            <span class="bio-core" aria-hidden="true">
+              <svg class="bio-fingerprint" width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M24 8C15.2 8 8 15.2 8 24c0 3.2.9 6.1 2.4 8.6" />
+                <path d="M40 24c0-8.8-7.2-16-16-16" opacity="0.65" />
+                <path d="M13.5 24c0-5.8 4.7-10.5 10.5-10.5S34.5 18.2 34.5 24c0 5.4-1.8 10.6-5.2 14.8" />
+                <path d="M18.8 24c0-2.9 2.3-5.2 5.2-5.2s5.2 2.3 5.2 5.2c0 4.6-1.4 8.9-4.1 12.6" />
+                <path d="M24 24c0 4.3-1.2 8.2-3.4 11.4" />
+                <path d="M14.2 31.2c1.2-2.2 1.8-4.7 1.8-7.2" />
+                <path d="M38.6 30.8c-.8 2.4-2 4.7-3.6 6.8" opacity="0.7" />
+              </svg>
+              <span class="bio-star">☆</span>
+            </span>
+          </button>
+
+          <div class="bio-caption">
+            <strong id="bio-status">Segure o dedo para validar</strong>
+            <span id="bio-hint">Credencial reservada para <span data-nome-dela>Mari</span> ☆</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="intro-footnote">
+        <span>10.9472° S, 37.0731° W • ARACAJU, SE</span>
+        <span>SEM FORMULÁRIO DE RH</span>
+      </footer>
+    </main>
+
+    <!-- =========================================================
+         TELA 1 — CALIBRAÇÃO (7 ETAPAS RÁPIDAS E VIVAS)
+    ========================================================== -->
+    <section id="screen-wizard" class="screen" aria-label="Calibração do crachá" hidden>
+      <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" id="wizard-progress">
+        <div class="progress-fill" id="wizard-progress-fill"></div>
+      </div>
+
+      <div id="wizard-stage" class="wizard-stage">
+        <!-- Conteúdo da etapa atual renderizado dinamicamente -->
+      </div>
+
+      <!-- Reação imediata contextual -->
+      <div id="reaction-bar" class="reaction-bar" aria-live="polite" aria-atomic="true">
+        <span class="reaction-dot" aria-hidden="true"></span>
+        <p id="reaction-text" class="reaction-text"></p>
+      </div>
+
+      <!-- Barra inferior ergonômica para o polegar -->
+      <div class="wizard-footer">
+        <button type="button" id="btn-next" class="primary-btn">
+          <span id="btn-next-label">Continuar</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TELA 2 — EMISSÃO + "BUG CRÍTICO NO SISTEMA"
+    ========================================================== -->
+    <section id="screen-processing" class="screen" aria-label="Processando crachá" hidden>
+      <div class="processing-wrap">
+        <div class="terminal-box" id="terminal-box">
+          <div class="terminal-head">
+            <span class="terminal-led"></span>
+            <span>EMISSOR DE CREDENCIAIS • AJU v2.6</span>
+          </div>
+          <ul id="terminal-log" class="terminal-log" aria-live="polite"></ul>
+        </div>
+
+        <!-- Momento inesperado do sorriso e dos olhos -->
+        <article id="glitch-card" class="glitch-card is-hidden" aria-live="polite">
+          <div class="glitch-badge">
+            <span class="glitch-pulse" aria-hidden="true"></span>
+            <span>BUG CONHECIDO • ERRO 079-B</span>
+          </div>
+
+          <h2 class="glitch-title">Falha momentânea no sistema do <span data-seu-nome>Adley</span></h2>
+
+          <p class="glitch-quote">
+            "Tentei manter tudo 100% profissional e engraçadinho, mas o código travou ao tentar processar o <em>sorriso e os olhos mais bonitos</em> que eu já vi."
+          </p>
+
+          <p class="glitch-footnote">
+            (sim, ficou um pouco brega. finge que foi instabilidade do servidor e aperta ali embaixo)
+          </p>
+
+          <button type="button" id="btn-after-glitch" class="primary-btn primary-btn--soft">
+            <span>Fingir que não li e ver meu crachá</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TELA 3 — CRACHÁ OFICIAL + FALSO FINAL + CENA PÓS-CRÉDITOS
+    ========================================================== -->
+    <section id="screen-result" class="screen" aria-label="Crachá oficial emitido" hidden>
+      <div class="result-stack">
+        <div class="result-header">
+          <div class="mono-kicker">
+            <span>CREDENCIAL EMITIDA • VIA OFICIAL</span>
+            <span aria-hidden="true">☆ ♪</span>
+          </div>
+          <h2 class="result-title">Pronto. Agora é oficial.</h2>
+          <p class="result-sub">Arrasta o dedo em cima do crachá pra testar o acabamento holográfico.</p>
+        </div>
+
+        <!-- Crachá Físico 3D Interativo (Frente + Verso Flip 3D) -->
+        <div class="badge-stage" id="badge-stage">
+          <div class="lanyard-clip" aria-hidden="true">
+            <div class="lanyard-strap"></div>
+            <div class="lanyard-clasp"></div>
+          </div>
+
+          <div id="badge-card" class="badge-card" aria-label="Crachá oficial da Mari com frente, verso e efeito holográfico">
+            <div id="badge-flipper" class="badge-flipper">
+              <!-- FRENTE DO CRACHÁ -->
+              <article class="badge-face badge-face--front" aria-label="Frente do crachá">
+                <div class="badge-foil" aria-hidden="true"></div>
+                <div class="badge-sheen" aria-hidden="true"></div>
+
+                <div class="badge-inner">
+                  <div class="badge-slot" aria-hidden="true"></div>
+
+                  <header class="badge-top">
+                    <div class="badge-agency" id="badge-agency">UNIDADE ARACAJU</div>
+                    <div class="badge-serial" id="badge-serial">AJU-079</div>
+                  </header>
+
+                  <div class="badge-hero">
+                    <div class="badge-avatar" id="badge-avatar" role="button" tabindex="0" aria-label="Toque na foto ou emblema do crachá">
+                      <!-- Foto opcional (CONFIG.fotoCrachaUrl) ou monograma artesanal -->
+                    </div>
+                    <div class="badge-identity">
+                      <div class="badge-status-chip" id="badge-status-chip">ACESSO LIBERADO</div>
+                      <h3 class="badge-name" id="badge-name">Mari ☆ ♪</h3>
+                      <p class="badge-role" id="badge-role">Credenciada VIP • Aracaju</p>
+                    </div>
+                  </div>
+
+                  <div class="badge-pillars" id="badge-pillars">
+                    <!-- 4 pilares -->
+                  </div>
+
+                  <dl class="badge-stats" id="badge-stats">
+                    <!-- 4 dados dinâmicos -->
+                  </dl>
+
+                  <footer class="badge-bottom">
+                    <div class="badge-barcode" aria-hidden="true">
+                      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    </div>
+                    <div class="badge-stamp" id="badge-stamp">VALIDADO • SE</div>
+                  </footer>
+                </div>
+              </article>
+
+              <!-- VERSO DO CRACHÁ (PROTOCOLO #079) -->
+              <article class="badge-face badge-face--back" aria-label="Verso do crachá — Cláusulas do Protocolo 079">
+                <div class="badge-foil badge-foil--back" aria-hidden="true"></div>
+
+                <div class="badge-inner badge-inner--back">
+                  <div class="badge-slot" aria-hidden="true"></div>
+
+                  <header class="badge-top">
+                    <div class="badge-agency">VERSO • PROTOCOLO #079</div>
+                    <div class="badge-serial">ARACAJU / SE</div>
+                  </header>
+
+                  <div class="back-intro">
+                    <h3 class="back-title">Cláusulas Oficiais</h3>
+                    <p class="back-sub">Termos gerados pelas respostas da titular.</p>
+                  </div>
+
+                  <ol class="clauses-list" id="badge-clauses">
+                    <!-- Cláusulas dinâmicas -->
+                  </ol>
+
+                  <div class="approved-stamp-wrap">
+                    <div id="approved-stamp" class="approved-stamp" aria-label="Carimbo oficial: Aprovada">
+                      <span>APROVADA</span>
+                      <small>UNIDADE AJU</small>
+                    </div>
+                  </div>
+
+                  <footer class="badge-bottom badge-bottom--back">
+                    <span class="back-code">USO PESSOAL • SEM VALIDADE</span>
+                    <span class="back-sign" id="back-sign">☆ ♪</span>
+                  </footer>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Mensagem discreta do Easter Egg (quando descoberto) -->
+          <div id="easter-egg-note" class="easter-egg-note is-hidden" aria-live="polite"></div>
+
+          <!-- Botão dedicado para girar frente/verso (separado do download PNG) -->
+          <button type="button" id="btn-flip-badge" class="flip-pill-btn" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            <span id="btn-flip-label">Virar crachá (ver cláusulas)</span>
+          </button>
+        </div>
+
+        <!-- Ações do crachá -->
+        <div class="badge-actions">
+          <div class="badge-actions-row">
+            <button type="button" id="btn-download-png" class="primary-btn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span id="btn-download-label">Baixar PNG</span>
+            </button>
+
+            <button type="button" id="btn-share-png" class="secondary-btn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+              <span id="btn-share-label">Compartilhar</span>
+            </button>
+          </div>
+
+          <button type="button" id="btn-edit-answers" class="ghost-btn">
+            Ajustar alguma resposta
+          </button>
+        </div>
+
+        <!-- Falso encerramento + Gatilho de Cena Pós-Créditos -->
+        <div class="false-ending" id="false-ending">
+          <div class="divider-line">
+            <span>FIM DO PROTOCOLO</span>
+          </div>
+          <p class="false-ending-copy">
+            Missão cumprida. Crachá entregue, dados salvos no arquivo secreto de Aracaju. Pode fechar a aba tranquila.
+          </p>
+
+          <div class="post-credits-teaser" id="post-credits-teaser">
+            <div class="teaser-tag">
+              <span class="teaser-dot" aria-hidden="true"></span>
+              <span>CENA PÓS-CRÉDITOS DETECTADA</span>
+            </div>
+            <p class="teaser-copy">
+              Pera. Você achou mesmo que isso ia terminar sem cena pós-créditos?
+            </p>
+            <button type="button" id="btn-open-postcredits" class="secondary-btn">
+              <span>Abrir cena pós-créditos</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14" />
+                <path d="M18 13l-6 6-6-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cena Pós-Créditos: Raspadinha Real + Convite Leve -->
+        <div class="post-credits-scene is-hidden" id="post-credits-scene" aria-live="polite">
+          <div class="scene-header">
+            <span class="mono-kicker">BÔNUS INCLUSO NO CRACHÁ</span>
+            <h3 class="scene-title">Tem um detalhe escondido aqui.</h3>
+            <p class="scene-sub">Passa o dedo pra raspar a película metálica.</p>
+          </div>
+
+          <div class="scratch-shell">
+            <div class="scratch-wrap" id="scratch-wrap">
+              <!-- Conteúdo secreto sob a raspadinha -->
+              <div class="scratch-under" id="scratch-under">
+                <div class="ticket-head">
+                  <span>VALE-ROLÊ • ARACAJU/SE</span>
+                  <span>SEM VALIDADE</span>
+                </div>
+                <h4 class="ticket-title" id="ticket-title">1º rolê pré-aprovado com o Adley</h4>
+                <ul class="ticket-list" id="ticket-list">
+                  <!-- Preenchido com o plano personalizado -->
+                </ul>
+                <p class="ticket-note" id="ticket-note">
+                  Promessa de protocolo: zero frescura e companhia tentando manter o nível do crachá.
+                </p>
+              </div>
+
+              <!-- Película raspável -->
+              <canvas id="scratch-canvas" class="scratch-canvas" aria-label="Raspadinha interativa: arraste o dedo para revelar"></canvas>
+            </div>
+
+            <div class="scratch-meta">
+              <span id="scratch-progress-text">Raspe com o dedo</span>
+              <button type="button" id="btn-reveal-scratch" class="text-link-btn">Revelar tudo</button>
+            </div>
+          </div>
+
+          <!-- Bloco de entrega / convite leve -->
+          <div class="final-invite" id="final-invite">
+            <p class="invite-copy" id="invite-copy">
+              Se curtiu o plano, manda esse resumo pro Adley — assim eu já sei exatamente onde acertar em Aracaju.
+            </p>
+
+            <div class="invite-actions">
+              <button type="button" id="btn-send-summary" class="primary-btn">
+                <span id="btn-send-label">Copiar resumo pro Adley</span>
+              </button>
+
+              <button type="button" id="btn-think" class="ghost-btn ghost-btn--gentle">
+                Vou pensar com calma (modo independência)
+              </button>
+            </div>
+
+            <!-- Resposta leve caso ela escolha pensar/adiar -->
+            <div id="think-response" class="think-response is-hidden" aria-live="polite">
+              <p>
+                Justíssimo — <strong>independência</strong> tá nos 4 pilares por um motivo. O crachá não expira e ninguém aqui vai mandar cobrança chata. Quando bater vontade, a gelada segue garantida.
+              </p>
+              <button type="button" id="btn-copy-casual" class="text-link-btn">
+                Copiar o resumo só pela resenha →
+              </button>
+            </div>
+
+            <!-- Prévia expansível do texto enviado -->
+            <details class="summary-preview">
+              <summary>Ver o texto exato do resumo</summary>
+              <pre id="summary-text-preview" class="summary-pre"></pre>
+            </details>
+          </div>
+
+          <footer class="final-signature">
+            Feito no capricho em Aracaju • para <span data-nome-dela>Mari</span> ☆ ♪
+          </footer>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast flutuante discreto -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Canvas oculto em alta resolução (1080x1620) para exportar PNG -->
+  <canvas id="export-canvas" width="1080" height="1620" hidden></canvas>
+
+  <script src="foto-local-fallback.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
